@@ -2,12 +2,14 @@
   "name": "leningradsky-experience",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": ">=18.18.0"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "assets:sync": "mkdir -p public/assets && cp -r assets/* public/assets/ 2>/dev/null || true",
     "dev:cursor": "bash scripts/dev.sh"
   },
   "dependencies": {

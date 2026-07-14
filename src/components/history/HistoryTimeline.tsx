@@ -16,7 +16,7 @@ function getTravel(track: HTMLElement) {
 }
 
 function getLeadIn() {
-  return Math.round(window.innerHeight * 0.5);
+  return Math.round(window.innerHeight * 0.35);
 }
 
 function getLeadOut() {
@@ -43,7 +43,7 @@ export function HistoryTimeline() {
     const getTrainTravel = () => {
       const parent = train.parentElement;
       if (!parent) return 0;
-      return Math.max(0, parent.clientWidth - train.offsetWidth - 48);
+      return Math.max(0, parent.clientWidth - train.offsetWidth - 8);
     };
 
     const setup = () => {
@@ -51,7 +51,7 @@ export function HistoryTimeline() {
       const leadIn = getLeadIn();
       const leadOut = getLeadOut();
 
-      container.style.height = `calc(150svh + ${travel + leadOut}px)`;
+      container.style.height = `calc(135svh + ${travel + leadOut}px)`;
 
       ctx?.revert();
       ctx = gsap.context(() => {
@@ -91,7 +91,7 @@ export function HistoryTimeline() {
     setup();
 
     const refresh = () => setup();
-    const images = track.querySelectorAll("img");
+    const images = container.querySelectorAll("img");
     images.forEach((img) => {
       if (!img.complete) img.addEventListener("load", refresh, { once: true });
     });
@@ -111,7 +111,7 @@ export function HistoryTimeline() {
     >
       <div ref={containerRef} className="relative">
         {/* Vertical approach: history rises to screen center before horizontal scrub */}
-        <div className="h-[50svh] bg-void-deep" aria-hidden />
+        <div className="h-[35svh] bg-void-deep" aria-hidden />
 
         <div ref={panelRef} className="sticky top-0 h-svh overflow-hidden bg-void-deep noise-overlay">
           <header className="absolute top-8 left-8 right-8 z-30 md:left-12 md:right-12">
@@ -131,26 +131,35 @@ export function HistoryTimeline() {
             </div>
           </div>
 
-          <div
-            ref={trainRef}
-            className="absolute bottom-[31%] left-6 z-30 will-change-transform"
-            aria-hidden
-          >
-            <TrainMarker />
-          </div>
-
-          <div className="absolute bottom-[30%] left-0 right-0 z-20">
-            <div className="mx-8 h-px bg-gradient-to-r from-transparent via-accent/30 to-transparent" />
-            <div className="mx-8 mt-1 flex justify-between">
-              {HISTORY_MILESTONES.map((m) => (
-                <span key={m.year} className="text-[9px] text-text-dim">
-                  {m.year}
-                </span>
-              ))}
+          <div className="absolute bottom-6 left-0 right-0 z-30 md:bottom-8">
+            <div className="relative mx-8 md:mx-12">
+              <div
+                className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-accent/50 via-accent to-accent/50 shadow-[0_0_16px_rgba(77,143,255,0.55)]"
+                aria-hidden
+              />
+              <div
+                ref={trainRef}
+                className="absolute left-0 top-0 z-10 will-change-transform"
+                aria-hidden
+              >
+                <div className="-translate-y-[78%]">
+                  <TrainMarker />
+                </div>
+              </div>
+              <div className="flex justify-between pt-4">
+                {HISTORY_MILESTONES.map((m) => (
+                  <span
+                    key={m.year}
+                    className="text-[11px] font-medium tracking-wide text-accent/90 md:text-[13px]"
+                  >
+                    {m.year}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
 
-          <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute inset-x-0 top-0 bottom-32 overflow-hidden md:bottom-36">
             <div ref={trackRef} className="flex h-full w-max items-center will-change-transform">
               <div className="min-w-[4vw]" />
               {HISTORY_MILESTONES.map((milestone, i) => (

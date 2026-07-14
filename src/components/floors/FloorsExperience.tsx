@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState, Suspense, useEffect } from "react";
 import dynamic from "next/dynamic";
-import { FLOOR_META } from "@/lib/three/floor-data";
+import { FLOOR_META, type FloorZone } from "@/lib/three/floor-data";
 import { cn } from "@/lib/utils";
 
 const ExplodedBuilding = dynamic(
@@ -20,8 +20,12 @@ function FloorLoader() {
 
 export function FloorsExperience() {
   const [activeFloor, setActiveFloor] = useState("1");
-  const [hoveredZone, setHoveredZone] = useState<string | null>(null);
+  const [hoveredZone, setHoveredZone] = useState<FloorZone | null>(null);
   const floor = FLOOR_META.find((f) => f.id === activeFloor);
+
+  useEffect(() => {
+    setHoveredZone(null);
+  }, [activeFloor]);
 
   return (
     <section
@@ -64,10 +68,21 @@ export function FloorsExperience() {
           </Suspense>
         </div>
 
-        <div className="mt-5 flex items-center justify-between">
-          <div>
+        <div className="mt-5 flex items-center justify-between gap-6">
+          <div className="min-w-0">
             <p className="text-sm text-accent">{floor?.title}</p>
-            {hoveredZone && <p className="mt-1 text-lg font-light">{hoveredZone}</p>}
+            {hoveredZone ? (
+              <>
+                <p className="mt-1 text-lg font-light">{hoveredZone.name}</p>
+                <p className="mt-1 max-w-xl text-sm leading-relaxed text-text-muted">
+                  {hoveredZone.description}
+                </p>
+              </>
+            ) : (
+              <p className="mt-1 text-sm text-text-dim">
+                Наведите на иконку зоны, чтобы узнать подробности
+              </p>
+            )}
           </div>
           <p className="text-[10px] tracking-wide text-text-dim">
             Перетащите для вращения · Колёсико для масштаба

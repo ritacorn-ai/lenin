@@ -1,133 +1,107 @@
-# Leningradsky Station — Immersive Digital Experience
+# Ленинградский вокзал — иммерсивный лендинг
 
-Premium concept website for the renovated Leningradsky Railway Station in Moscow.
+Финальная версия промо-сайта реконструированного Ленинградского вокзала.
+Готова к локальному запуску и деплою на **Netlify**.
 
-## Stack
+## Стек
 
-- **Next.js 15** (App Router)
-- **React 19** + TypeScript
-- **Tailwind CSS 4**
-- **Framer Motion** — UI choreography
-- **GSAP + ScrollTrigger** — scroll-driven cinema
-- **Lenis** — smooth scroll
-- **Three.js + React Three Fiber + Drei** — 3D scenes
-- **Shadcn-style UI** (Radix + CVA)
+- Next.js 15, React 19, TypeScript
+- Tailwind CSS 4
+- GSAP + ScrollTrigger, Lenis
+- Three.js + React Three Fiber
+- Framer Motion
 
-## Quick Start
+## Быстрый старт (локально)
 
 ```bash
-cd experience
+cd leningradsky-station
 npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000)
+Открыть [http://localhost:3000](http://localhost:3000)
 
-## Project Structure
-
-```
-experience/
-├── public/
-│   └── assets/          # Placeholder asset structure (see below)
-├── src/
-│   ├── app/
-│   │   ├── layout.tsx   # Root layout + providers
-│   │   ├── page.tsx     # Main journey page
-│   │   └── globals.css  # Design tokens + utilities
-│   ├── components/
-│   │   ├── hero/        # 3D flythrough + typography + quick nav
-│   │   ├── reconstruction/
-│   │   ├── transport/
-│   │   ├── floors/
-│   │   ├── services/
-│   │   ├── retail/
-│   │   ├── history/
-│   │   ├── museum/
-│   │   ├── faq/
-│   │   ├── contacts/
-│   │   ├── layout/
-│   │   └── ui/
-│   ├── lib/
-│   │   ├── data/        # Content, transport, services, etc.
-│   │   ├── three/       # Camera paths, materials, floor data
-│   │   ├── motion/      # GSAP setup, Lenis, ScrollTrigger hooks
-│   │   ├── hooks/       # Magnetic, tilt, count-up
-│   │   ├── design-tokens.ts
-│   │   └── utils.ts
-│   └── providers/
-│       ├── AppProviders.tsx
-│       └── SceneProvider.tsx
-```
-
-## Architecture
-
-### Scene Management (`SceneProvider`)
-
-Global state for cross-section coordination:
-- `heroProgress` — 0→1 scroll progress through flythrough
-- `heroFade` — opacity fade at hero exit
-- `activeSection` — current story section
-
-### ScrollTrigger Architecture
-
-| Section | Pin | Scrub | Behavior |
-|---------|-----|-------|----------|
-| Hero | ✓ 500vh | 1 | Camera path + text layers + nav pills |
-| Reconstruction | — | 1 | Scroll-fill text + panel depth |
-| History | ✓ dynamic | 1 | Horizontal scroll + train position |
-| Museum | — | 1 | Parallax archival layers |
-
-Lenis syncs with ScrollTrigger via `lenis.on('scroll', ScrollTrigger.update)`.
-
-### Three.js Architecture
-
-**Hero Scene** (`HeroCanvas` → `StationModel`):
-- Procedural neoclassical facade + main hall + tech concourse
-- CatmullRom camera path (5 stages)
-- `CameraRig` interpolates position each frame
-
-**Floors Scene** (`ExplodedBuilding`):
-- 5 floor slabs with zone meshes
-- Active floor separation via Y-offset
-- OrbitControls for rotation
-- Ready for AI floorplan integration via `FLOOR_DATA`
-
-### Motion System
-
-- **GSAP ScrollTrigger** — pinned sections, scrub animations
-- **Framer Motion** — component enter/exit, layout, hover
-- **CSS tokens** — `--ease-cinematic`, `--duration-*`
-- **Hooks** — `useMagnetic`, `useTilt`, `useCountUp`
-
-### Placeholder Assets
-
-```
-public/assets/
-├── brand/          # Logo, mark
-├── hero/           # Facade photography
-├── station/        # Interior photography
-├── history/        # Archival photos
-├── floorplans/     # AI floorplan (future)
-└── fonts/          # MoscowSans.woff2
-```
-
-Copy assets from the parent project's `/assets` folder:
+Сборка продакшена:
 
 ```bash
-cp -r ../assets/* public/assets/
+npm run build
+npm start
 ```
 
-## Future Integration
+Требования: **Node.js 18.18+** (рекомендуется 20 или 22).
 
-- **AI Floorplan**: Replace `FLOOR_DATA` zones with parsed SVG/PDF geometry
-- **Spline**: Drop in `@splinetool/react-spline` for hero model upgrade
-- **Live API**: Connect transport boards to RZD/Moscow Transport APIs
-- **Photography**: Replace gradient placeholders in history/museum sections
+## Секции лендинга
 
-## Performance
+Hero → Реконструкция → Транспорт → Этажи → Сервисы → Ритейл → История → FAQ → Контакты
 
-- Dynamic imports for below-fold sections
-- R3F Canvas only where needed (hero, floors)
-- `dpr` capped at 1.5
-- Instanced meshes for checker floors
-- `prefers-reduced-motion` respected
+## Структура
+
+```
+leningradsky-station/
+├── public/assets/
+│   ├── fonts/              # Moscow Sans
+│   └── history/            # фото таймлайна + sapsan-train.png
+├── src/
+│   ├── app/                # layout, page, globals.css
+│   ├── components/         # секции лендинга
+│   ├── lib/                # данные, motion, three.js
+│   └── providers/
+├── netlify.toml            # конфиг Netlify
+├── scripts/dev.sh
+└── package.json
+```
+
+---
+
+## Деплой на Netlify
+
+### Вариант A — через Git (рекомендуется)
+
+1. Запушьте репозиторий на GitHub / GitLab / Bitbucket.
+2. В [Netlify](https://app.netlify.com) → **Add new site** → **Import an existing project**.
+3. Подключите репозиторий.
+4. Настройки сборки подтянутся из `netlify.toml`:
+   - **Build command:** `npm run build`
+   - **Publish directory:** `.next`
+   - **Plugin:** `@netlify/plugin-nextjs` (Next.js Runtime)
+   - **Node version:** `22`
+5. Нажмите **Deploy site**.
+
+После первого деплоя сайт получит URL вида `https://<name>.netlify.app`.
+Домен можно сменить в **Domain management**.
+
+### Вариант B — через Netlify CLI
+
+```bash
+npm install -g netlify-cli
+cd leningradsky-station
+npm install
+netlify login
+netlify init        # один раз: привязка к сайту / создание нового
+netlify deploy --build --prod
+```
+
+### Важно
+
+- Плагин `@netlify/plugin-nextjs` ставится Netlify автоматически во время билда — его **не нужно** добавлять в `package.json`.
+- Переменные окружения для этого проекта не обязательны (всё статично в репозитории).
+- Если билд падает на peer dependencies, в `netlify.toml` уже задан `NPM_FLAGS = "--legacy-peer-deps"`.
+- После крупных изменений в `public/assets` сделайте hard refresh или сбросьте CDN-кэш в Netlify.
+
+### Проверка после деплоя
+
+- [ ] Главная открывается без ошибок в консоли
+- [ ] Скролл Hero / Lenis работает
+- [ ] Блок «Этажи» — hover по иконкам зон
+- [ ] Блок «История» — поезд едет по таймлайну
+- [ ] Картинки истории и шрифты грузятся с `/assets/...`
+
+## Скрипты
+
+| Команда            | Назначение              |
+|--------------------|-------------------------|
+| `npm run dev`      | локальная разработка    |
+| `npm run build`    | продакшен-сборка        |
+| `npm start`        | локальный прод-сервер   |
+| `npm run lint`     | ESLint                   |
+| `npm run dev:cursor` | dev через Cursor helper |

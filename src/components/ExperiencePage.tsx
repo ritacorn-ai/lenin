@@ -12,7 +12,6 @@ import { FloorsExperience } from "@/components/floors/FloorsExperience";
 import { ServicesExperience } from "@/components/services/ServicesExperience";
 import { RetailEcosystem } from "@/components/retail/RetailEcosystem";
 import { HistoryTimeline } from "@/components/history/HistoryTimeline";
-import { MuseumSection } from "@/components/museum/MuseumSection";
 import { FaqExperience } from "@/components/faq/FaqExperience";
 import { ContactsSection } from "@/components/contacts/ContactsSection";
 import { ScrollTrigger, registerGsap } from "@/lib/motion/gsap-setup";
@@ -49,7 +48,6 @@ export function ExperiencePage() {
         </div>
 
         <HistoryTimeline />
-        <MuseumSection />
         <FaqExperience />
         <ContactsSection />
       </main>

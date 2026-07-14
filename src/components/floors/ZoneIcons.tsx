@@ -1,0 +1,42 @@
+import type { LucideIcon } from "lucide-react";
+import {
+  Accessibility,
+  ArrowRightLeft,
+  Briefcase,
+  Coffee,
+  DoorOpen,
+  Info,
+  Landmark,
+  Laptop,
+  Luggage,
+  MapPin,
+  Sofa,
+  Store,
+  Ticket,
+  Train,
+  Utensils,
+  Users,
+  WashingMachine,
+} from "lucide-react";
+import type { ZoneIconKind } from "@/lib/three/floor-data";
+
+export const ZONE_ICON_MAP: Record<ZoneIconKind, LucideIcon> = {
+  luggage: Luggage,
+  waiting: Sofa,
+  family: Users,
+  business: Briefcase,
+  museum: Landmark,
+  tickets: Ticket,
+  food: Utensils,
+  cafe: Coffee,
+  toilet: WashingMachine,
+  accessibility: Accessibility,
+  metro: Train,
+  transit: ArrowRightLeft,
+  info: Info,
+  lounge: Sofa,
+  coworking: Laptop,
+  shop: Store,
+  entrance: DoorOpen,
+  corridor: MapPin,
+};
