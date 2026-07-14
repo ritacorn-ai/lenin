@@ -1,0 +1,241 @@
+@import "tailwindcss";
+
+@theme {
+  --color-void: #030508;
+  --color-void-deep: #010204;
+  --color-surface: #080c14;
+  --color-surface-raised: #0e1420;
+  --color-glass: rgba(10, 16, 28, 0.62);
+  --color-glass-border: rgba(255, 255, 255, 0.07);
+  --color-glass-highlight: rgba(255, 255, 255, 0.12);
+  --color-accent: #4d8fff;
+  --color-accent-glow: #2563eb;
+  --color-accent-soft: rgba(77, 143, 255, 0.15);
+  --color-gold: #e8c56a;
+  --color-gold-glow: rgba(232, 197, 106, 0.25);
+  --color-stone: #f0dcc0;
+  --color-text: #f4f6fa;
+  --color-text-muted: #7d8aa0;
+  --color-text-dim: #3d4a5c;
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+  --color-neon: #6ee7ff;
+
+  --font-display: "Moscow Sans", system-ui, sans-serif;
+  --font-body: "Moscow Sans", system-ui, sans-serif;
+  --font-mono: "Moscow Sans", system-ui, sans-serif;
+
+  --spacing-section: clamp(4rem, 8vh, 6rem);
+  --spacing-gutter: clamp(1.5rem, 5vw, 4rem);
+
+  --ease-cinematic: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+
+  --shadow-glow: 0 0 80px rgba(77, 143, 255, 0.2);
+  --shadow-gold: 0 0 60px rgba(232, 197, 106, 0.15);
+  --shadow-panel: 0 32px 100px rgba(0, 0, 0, 0.55);
+  --blur-glass: 28px;
+}
+
+@layer base {
+  @font-face {
+    font-family: "Moscow Sans";
+    src:
+      url("/assets/fonts/MoscowSans.woff2") format("woff2"),
+      url("/assets/fonts/MoscowSans.woff") format("woff");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    scroll-behavior: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+  body {
+    margin: 0;
+    background: var(--color-void);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: rgba(77, 143, 255, 0.35);
+    color: white;
+  }
+}
+
+@layer utilities {
+  .glass {
+    background: var(--color-glass);
+    backdrop-filter: blur(var(--blur-glass));
+    -webkit-backdrop-filter: blur(var(--blur-glass));
+    border: 1px solid var(--color-glass-border);
+  }
+
+  .glass-strong {
+    background: rgba(8, 12, 20, 0.82);
+    backdrop-filter: blur(40px);
+    -webkit-backdrop-filter: blur(40px);
+    border: 1px solid var(--color-glass-highlight);
+  }
+
+  .text-gradient {
+    background: linear-gradient(135deg, #fff 0%, #a0aec0 60%, #6b7a90 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .text-gradient-accent {
+    background: linear-gradient(135deg, #fff 0%, var(--color-accent) 80%, var(--color-neon) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .text-gradient-gold {
+    background: linear-gradient(135deg, #fff 0%, var(--color-gold) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .glow-accent { box-shadow: var(--shadow-glow); }
+  .glow-gold { box-shadow: var(--shadow-gold); }
+
+  .section-pad {
+    padding-block: var(--spacing-section);
+    padding-inline: var(--spacing-gutter);
+  }
+
+  .volumetric-bg {
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 20%, rgba(77, 143, 255, 0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 80%, rgba(232, 197, 106, 0.05) 0%, transparent 50%),
+      var(--color-void);
+  }
+
+  .noise-overlay::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.025;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+.cursor-dot {
+  width: 5px;
+  height: 5px;
+  background: white;
+  border-radius: 50%;
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+
+.cursor-ring {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-gold), var(--color-neon));
+  transform-origin: left;
+  z-index: 9999;
+}
+
+@keyframes loader-pulse {
+  0%, 100% { opacity: 0.3; transform: scaleX(0.2); }
+  50% { opacity: 1; transform: scaleX(1); }
+}
+
+.loader-bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-gold));
+  animation: loader-pulse 1.6s var(--ease-cinematic) infinite;
+  transform-origin: left;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+.board-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(77, 143, 255, 0.35) transparent;
+}
+
+.board-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.board-scroll::-webkit-scrollbar-thumb {
+  background: rgba(77, 143, 255, 0.35);
+  border-radius: 4px;
+}
+
+.board-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.board-row {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  transition: background 0.3s var(--ease-cinematic), border-color 0.3s;
+}
+
+.board-row--active {
+  background: rgba(77, 143, 255, 0.1);
+  border-left: 2px solid var(--color-accent);
+  box-shadow: inset 0 0 30px rgba(77, 143, 255, 0.05);
+}
+
+.board-row--highlight {
+  background: rgba(232, 197, 106, 0.08);
+  border-left: 2px solid var(--color-gold);
+}
+
+.filter-pill {
+  transition: all 0.35s var(--ease-cinematic);
+}
+
+.filter-pill--active {
+  background: rgba(77, 143, 255, 0.2);
+  border-color: rgba(77, 143, 255, 0.4);
+  color: white;
+  box-shadow: 0 0 20px rgba(77, 143, 255, 0.15);
+}
+
+.hero-vignette {
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(3, 5, 8, 0.7) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
