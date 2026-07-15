@@ -1,13 +1,11 @@
 "use client";
 
-import { useState, Suspense, useEffect } from "react";
-import dynamic from "next/dynamic";
+import { useState, Suspense, useEffect, lazy } from "react";
 import { FLOOR_META, type FloorZone } from "@/lib/three/floor-data";
 import { cn } from "@/lib/utils";
 
-const ExplodedBuilding = dynamic(
-  () => import("@/components/floors/ExplodedBuilding").then((m) => m.ExplodedBuilding),
-  { ssr: false, loading: () => <FloorLoader /> },
+const ExplodedBuilding = lazy(() =>
+  import("@/components/floors/ExplodedBuilding").then((m) => ({ default: m.ExplodedBuilding })),
 );
 
 function FloorLoader() {

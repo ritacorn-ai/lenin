@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useLayoutEffect, useRef } from "react";
 import { gsap, ScrollTrigger, registerGsap } from "@/lib/motion/gsap-setup";
 import { HISTORY_MILESTONES } from "@/lib/data/history";
@@ -192,12 +191,11 @@ function MilestoneCard({
       style={{ transform: `translateY(${parallaxOffset}px)` }}
     >
       <div className="glass relative aspect-[4/3] w-full overflow-hidden rounded-3xl md:w-[48%]">
-        <Image
+        <img
           src={milestone.image}
           alt={milestone.imageAlt}
-          fill
-          className="object-cover"
-          sizes="(max-width: 768px) 62vw, 48vw"
+          className="absolute inset-0 h-full w-full object-cover"
+          loading="lazy"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-void-deep/90 via-void-deep/25 to-void-deep/10" />
         <div className="absolute bottom-4 left-4 right-4 glass rounded-lg px-3 py-1.5">

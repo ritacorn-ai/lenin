@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { gsap, ScrollTrigger } from "@/lib/motion/gsap-setup";
+import { gsap } from "@/lib/motion/gsap-setup";
 import { RECONSTRUCTION_HEADLINE, RECONSTRUCTION_STATS } from "@/lib/data/content";
 import { DataPanel } from "@/components/reconstruction/DataPanel";
 import { ScrollFillText } from "@/components/reconstruction/ScrollFillText";

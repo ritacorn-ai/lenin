@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "framer-motion";
-import Link from "next/link";
 import { QUICK_NAV } from "@/lib/data/content";
 import { useScene } from "@/providers/SceneProvider";
 import { useMagnetic } from "@/lib/hooks/use-magnetic";
@@ -51,7 +50,7 @@ function QuickNavPill({
         ease: [0.34, 1.56, 0.64, 1],
       }}
     >
-      <Link
+      <a
         ref={ref}
         href={item.href}
         className={cn(
@@ -64,7 +63,7 @@ function QuickNavPill({
           {item.emoji}
         </span>
         <span className="font-light">{item.label}</span>
-      </Link>
+      </a>
     </motion.div>
   );
 }

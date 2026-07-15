@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
@@ -32,24 +31,24 @@ export function Header() {
         )}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6">
-          <Link href="#hero" className="group flex items-center gap-3">
+          <a href="#hero" className="group flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent/20 text-xs font-bold tracking-wider text-accent">
               ЛВ
             </div>
             <span className="hidden text-sm font-light tracking-wide text-white/90 sm:block group-hover:text-white">
               Ленинградский вокзал
             </span>
-          </Link>
+          </a>
 
           <nav className="hidden items-center gap-6 md:flex" aria-label="Навигация">
             {NAV.map((item) => (
-              <Link
+              <a
                 key={item.href}
                 href={item.href}
                 className="text-[10px] tracking-[0.15em] text-text-muted uppercase transition-colors hover:text-white"
               >
                 {item.label}
-              </Link>
+              </a>
             ))}
           </nav>
 
@@ -76,14 +75,14 @@ export function Header() {
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-void/95 backdrop-blur-xl md:hidden">
           <nav className="flex flex-col items-center gap-8">
             {NAV.map((item) => (
-              <Link
+              <a
                 key={item.href}
                 href={item.href}
                 onClick={() => setMenuOpen(false)}
                 className="text-2xl font-light text-white"
               >
                 {item.label}
-              </Link>
+              </a>
             ))}
           </nav>
         </div>

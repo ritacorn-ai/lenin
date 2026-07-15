@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import dynamic from "next/dynamic";
+import { useEffect, useRef, lazy, Suspense } from "react";
 import { gsap, ScrollTrigger, registerGsap } from "@/lib/motion/gsap-setup";
 import { HeroTypography } from "@/components/hero/HeroTypography";
 import { QuickNavPills } from "@/components/hero/QuickNavPills";
@@ -9,9 +8,8 @@ import { useScene } from "@/providers/SceneProvider";
 import { HERO_STAGES_LABELS } from "@/lib/data/content";
 import { designTokens } from "@/lib/design-tokens";
 
-const HeroCanvas = dynamic(
-  () => import("@/components/hero/HeroCanvas").then((m) => m.HeroCanvas),
-  { ssr: false },
+const HeroCanvas = lazy(() =>
+  import("@/components/hero/HeroCanvas").then((m) => ({ default: m.HeroCanvas })),
 );
 
 export function HeroSection() {
@@ -63,7 +61,9 @@ export function HeroSection() {
     <section ref={sectionRef} id="hero" className="relative" aria-label="Immersive flythrough">
       <div ref={pinRef} className="relative h-screen w-full overflow-hidden">
         <div className="absolute inset-0 volumetric-bg" />
-        <HeroCanvas />
+        <Suspense fallback={null}>
+          <HeroCanvas />
+        </Suspense>
         <HeroTypography />
         <QuickNavPills />
 

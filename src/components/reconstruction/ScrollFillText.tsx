@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { gsap, ScrollTrigger } from "@/lib/motion/gsap-setup";
+import { gsap } from "@/lib/motion/gsap-setup";
 import { cn } from "@/lib/utils";
 
 export function ScrollFillText({
