@@ -1,0 +1,6 @@
+{
+  "count": 154,
+  "pattern": "frame-%04d.jpg",
+  "fps": 24,
+  "fadeFrom": 125
+}

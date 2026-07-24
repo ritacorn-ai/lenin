@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --color-void: #030508;
-  --color-void-deep: #010204;
-  --color-surface: #080c14;
-  --color-surface-raised: #0e1420;
+  --color-void: #000B1E;
+  --color-void-deep: #00071A;
+  --color-surface: #07122A;
+  --color-surface-raised: #0C1A36;
   --color-glass: rgba(10, 16, 28, 0.62);
   --color-glass-border: rgba(255, 255, 255, 0.07);
   --color-glass-highlight: rgba(255, 255, 255, 0.12);
@@ -113,6 +113,18 @@
 
   .glow-accent { box-shadow: var(--shadow-glow); }
   .glow-gold { box-shadow: var(--shadow-gold); }
+
+  /* Shift content grid right so floating nav has clear space */
+  .content-inset {
+    --nav-gutter: 200px;
+    padding-left: var(--nav-gutter);
+  }
+
+  /* Keep truly centered / full-bleed blocks on the viewport center */
+  .center-bleed {
+    margin-left: calc(-1 * var(--nav-gutter, 200px));
+    width: calc(100% + var(--nav-gutter, 200px));
+  }
 
   .section-pad {
     padding-block: var(--spacing-section);
@@ -230,6 +242,18 @@
 
 .hero-vignette {
   background: radial-gradient(ellipse at center, transparent 40%, rgba(3, 5, 8, 0.7) 100%);
+}
+
+@keyframes hero-kenburns {
+  0% { transform: scale(1.04) translate3d(0, 2%, 0); }
+  50% { transform: scale(1.1) translate3d(-1%, 0, 0); }
+  100% { transform: scale(1.04) translate3d(0, 2%, 0); }
+}
+
+.hero-kenburns {
+  animation: hero-kenburns 28s var(--ease-cinematic) infinite;
+  will-change: transform;
+  object-position: center 35%;
 }
 
 @media (prefers-reduced-motion: reduce) {

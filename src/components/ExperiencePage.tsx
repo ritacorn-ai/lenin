@@ -1,55 +1,35 @@
-"use client";
-
 import { useEffect } from "react";
-import { Header } from "@/components/layout/Header";
-import { Loader } from "@/components/layout/Loader";
-import { CustomCursor } from "@/components/layout/CustomCursor";
-import { ScrollProgress } from "@/components/layout/ScrollProgress";
-import { HeroSection } from "@/components/hero/HeroSection";
-import { ReconstructionSection } from "@/components/reconstruction/ReconstructionSection";
-import { TransportHubSection } from "@/components/transport/TransportHubSection";
-import { FloorsExperience } from "@/components/floors/FloorsExperience";
-import { ServicesExperience } from "@/components/services/ServicesExperience";
-import { RetailEcosystem } from "@/components/retail/RetailEcosystem";
-import { HistoryTimeline } from "@/components/history/HistoryTimeline";
-import { FaqExperience } from "@/components/faq/FaqExperience";
-import { ContactsSection } from "@/components/contacts/ContactsSection";
+import { SideNav } from "@/components/layout/SideNav";
+import { HomePage } from "@/components/home/HomePage";
+import { HomeFooter } from "@/components/home/HomeFooter";
+import { SchedulePage } from "@/components/pages/SchedulePage";
+import { SchemePage } from "@/components/pages/SchemePage";
+import { ServicesPage } from "@/components/pages/ServicesPage";
+import { FaqPage } from "@/components/pages/FaqPage";
+import { useNavigation } from "@/providers/NavigationProvider";
 import { ScrollTrigger, registerGsap } from "@/lib/motion/gsap-setup";
 
 export function ExperiencePage() {
+  const { page } = useNavigation();
+
   useEffect(() => {
     registerGsap();
     const refresh = () => ScrollTrigger.refresh();
-    const timers = [100, 500, 1200, 2500].map((ms) => window.setTimeout(refresh, ms));
-    window.addEventListener("load", refresh);
-    return () => {
-      timers.forEach(clearTimeout);
-      window.removeEventListener("load", refresh);
-    };
-  }, []);
+    const timers = [100, 400, 1000].map((ms) => window.setTimeout(refresh, ms));
+    return () => timers.forEach(clearTimeout);
+  }, [page]);
 
   return (
     <>
-      <Loader />
-      <CustomCursor />
-      <ScrollProgress />
-      <Header />
-
-      <main className="relative">
-        <HeroSection />
-        <ReconstructionSection />
-        <TransportHubSection />
-
-        {/* Floors → infrastructure → retail: strict document order */}
-        <div className="relative" data-story-flow="middle">
-          <FloorsExperience />
-          <ServicesExperience />
-          <RetailEcosystem />
-        </div>
-
-        <HistoryTimeline />
-        <FaqExperience />
-        <ContactsSection />
+      <SideNav />
+      {/* Content grid inset gives the floating nav clear space on its right */}
+      <main className="content-inset min-h-svh">
+        {page === "home" && <HomePage />}
+        {page === "schedule" && <SchedulePage />}
+        {page === "scheme" && <SchemePage />}
+        {page === "services" && <ServicesPage />}
+        {page === "faq" && <FaqPage />}
+        <HomeFooter />
       </main>
     </>
   );

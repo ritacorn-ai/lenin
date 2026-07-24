@@ -1,9 +1,9 @@
 export const designTokens = {
   colors: {
-    void: "#030508",
-    voidDeep: "#010204",
-    surface: "#080c14",
-    surfaceRaised: "#0e1420",
+    void: "#000B1E",
+    voidDeep: "#00071A",
+    surface: "#07122A",
+    surfaceRaised: "#0C1A36",
     glass: "rgba(10, 16, 28, 0.62)",
     glassBorder: "rgba(255, 255, 255, 0.07)",
     glassHighlight: "rgba(255, 255, 255, 0.12)",

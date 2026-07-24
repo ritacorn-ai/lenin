@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+  <!-- Unified footer tile: website / webpage -->
+  <rect width="40" height="40" rx="10" fill="#F4F6FA"/>
+  <circle cx="20" cy="20" r="9.2" stroke="#000B1E" stroke-width="1.8" fill="none"/>
+  <ellipse cx="20" cy="20" rx="4.2" ry="9.2" stroke="#000B1E" stroke-width="1.8" fill="none"/>
+  <path d="M11 20h18M12.2 15.2h15.6M12.2 24.8h15.6" stroke="#000B1E" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

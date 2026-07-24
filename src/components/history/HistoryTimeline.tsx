@@ -1,222 +1,213 @@
-"use client";
-
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger, registerGsap } from "@/lib/motion/gsap-setup";
 import { HISTORY_MILESTONES } from "@/lib/data/history";
 import { cn } from "@/lib/utils";
 import { TrainMarker } from "@/components/history/TrainMarker";
+import { HistoryRails } from "@/components/history/HistoryRails";
 
-function getTravel(track: HTMLElement) {
-  const lastCard = track.querySelector<HTMLElement>("[data-milestone]:last-child");
-  if (!lastCard) return Math.max(0, track.scrollWidth - window.innerWidth);
+const YEAR_SLOT = 88;
 
-  const endX = lastCard.offsetLeft + lastCard.offsetWidth - window.innerWidth + 16;
-  return Math.max(0, endX);
-}
-
-function getLeadIn() {
-  return Math.round(window.innerHeight * 0.35);
-}
-
-function getLeadOut() {
-  return Math.round(window.innerHeight);
-}
-
+/**
+ * Vertical history: years scrub on scroll, train moves slowly top→bottom on rails.
+ * Train + rails share an edge fade so the train dissolves only as it leaves the track.
+ */
 export function HistoryTimeline() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
+  const railTrackRef = useRef<HTMLDivElement>(null);
   const trainRef = useRef<HTMLDivElement>(null);
-  const progressRef = useRef<HTMLDivElement>(null);
+  const yearsTrackRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
 
   useLayoutEffect(() => {
     const container = containerRef.current;
-    const track = trackRef.current;
+    const railTrack = railTrackRef.current;
     const train = trainRef.current;
-    if (!container || !track || !train) return;
+    const yearsTrack = yearsTrackRef.current;
+    if (!container || !railTrack || !train || !yearsTrack) return;
 
     registerGsap();
 
-    let ctx: gsap.Context | null = null;
+    const total = HISTORY_MILESTONES.length;
+    const scrollLength = () => window.innerHeight * Math.max(7, total * 1.35);
 
-    const getTrainTravel = () => {
-      const parent = train.parentElement;
-      if (!parent) return 0;
-      return Math.max(0, parent.clientWidth - train.offsetWidth - 8);
-    };
+    const getTrainTravel = () =>
+      Math.max(0, railTrack.clientHeight - train.offsetHeight);
 
-    const setup = () => {
-      const travel = getTravel(track);
-      const leadIn = getLeadIn();
-      const leadOut = getLeadOut();
+    const ctx = gsap.context(() => {
+      gsap.set(train, { y: 0, force3D: true });
+      gsap.set(yearsTrack, { y: 0 });
 
-      container.style.height = `calc(135svh + ${travel + leadOut}px)`;
-
-      ctx?.revert();
-      ctx = gsap.context(() => {
-        gsap.set(track, { x: 0 });
-        gsap.set(train, { x: 0 });
-        if (progressRef.current) gsap.set(progressRef.current, { scaleX: 0 });
-
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: container,
-            start: "top top",
-            end: () => `+=${leadIn + getTravel(track) + leadOut}`,
-            scrub: 0.55,
-            invalidateOnRefresh: true,
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: container,
+          start: "top top",
+          end: () => `+=${scrollLength()}`,
+          pin: true,
+          scrub: 1.4,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            const idx = Math.min(
+              total - 1,
+              Math.round(self.progress * (total - 1)),
+            );
+            setActive(idx);
           },
-        });
+        },
+      });
 
-        tl.to(track, { x: 0, duration: leadIn, ease: "none" });
-        tl.to(train, { x: 0, duration: leadIn, ease: "none" }, "<");
-        if (progressRef.current) {
-          tl.to(progressRef.current, { scaleX: 0, duration: leadIn, ease: "none" }, "<");
-        }
+      tl.fromTo(
+        train,
+        { y: 0 },
+        {
+          y: () => getTrainTravel(),
+          ease: "none",
+          duration: 1,
+        },
+        0,
+      );
 
-        tl.to(track, { x: () => -getTravel(track), duration: getTravel(track), ease: "none" });
-        tl.to(train, { x: () => getTrainTravel(), duration: getTravel(track), ease: "none" }, "<");
-        if (progressRef.current) {
-          tl.to(progressRef.current, { scaleX: 1, duration: getTravel(track), ease: "none" }, "<");
-        }
+      tl.fromTo(
+        yearsTrack,
+        { y: 0 },
+        {
+          y: () => -((total - 1) * YEAR_SLOT),
+          ease: "none",
+          duration: 1,
+        },
+        0,
+      );
+    }, container);
 
-        tl.to(track, { x: () => -getTravel(track), duration: leadOut, ease: "none" });
-        tl.to(train, { x: () => getTrainTravel(), duration: leadOut, ease: "none" }, "<");
-      }, container);
-
-      ScrollTrigger.refresh();
-    };
-
-    setup();
-
-    const refresh = () => setup();
+    const refresh = () => ScrollTrigger.refresh();
+    window.addEventListener("resize", refresh);
     const images = container.querySelectorAll("img");
     images.forEach((img) => {
       if (!img.complete) img.addEventListener("load", refresh, { once: true });
     });
-    window.addEventListener("resize", refresh);
+    requestAnimationFrame(refresh);
 
     return () => {
       window.removeEventListener("resize", refresh);
-      ctx?.revert();
+      ctx.revert();
     };
   }, []);
 
+  const milestone = HISTORY_MILESTONES[active] ?? HISTORY_MILESTONES[0];
+
   return (
-    <section
-      id="history"
-      className="relative scroll-mt-24 bg-void-deep"
-      aria-label="История"
-    >
-      <div ref={containerRef} className="relative">
-        {/* Vertical approach: history rises to screen center before horizontal scrub */}
-        <div className="h-[35svh] bg-void-deep" aria-hidden />
+    <section id="history" className="relative bg-[#000B1E]" aria-label="История вокзала">
+      <div ref={containerRef} className="relative h-svh overflow-hidden">
+        <div className="absolute top-8 left-8 z-20 md:left-12">
+          <p className="text-[11px] tracking-[0.35em] text-white/45 uppercase">История</p>
+          <h2 className="mt-2 text-[clamp(1.35rem,2.8vw,2.25rem)] font-light text-white">
+            История&nbsp;вокзала
+          </h2>
+        </div>
 
-        <div ref={panelRef} className="sticky top-0 h-svh overflow-hidden bg-void-deep noise-overlay">
-          <header className="absolute top-8 left-8 right-8 z-30 md:left-12 md:right-12">
-            <p className="text-[10px] tracking-[0.4em] text-accent uppercase">История</p>
-            <h2 className="mt-2 max-w-2xl text-[clamp(1.25rem,2.5vw,2rem)] font-extralight text-gradient">
-              175 лет железнодорожного наследия
-            </h2>
-          </header>
+        <div className="grid h-full grid-cols-1 gap-8 px-8 pb-16 pt-28 md:grid-cols-[1.05fr_0.95fr] md:px-10 lg:px-12">
+          <div className="relative flex min-h-0 flex-col justify-center">
+            <div className="relative aspect-[4/3] w-full max-w-lg overflow-hidden rounded-[16px] border border-white/10">
+              {HISTORY_MILESTONES.map((m, i) => (
+                <img
+                  key={m.year}
+                  src={m.image}
+                  alt={m.imageAlt}
+                  className={cn(
+                    "absolute inset-0 h-full w-full object-cover transition-opacity duration-500",
+                    i === active ? "opacity-100" : "opacity-0",
+                  )}
+                  loading={i === 0 ? "eager" : "lazy"}
+                />
+              ))}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#000B1E]/80 via-transparent to-transparent" />
+            </div>
 
-          <div className="absolute top-8 right-8 z-30 hidden md:block">
-            <div className="h-px w-32 overflow-hidden bg-white/10">
-              <div
-                ref={progressRef}
-                className="h-full origin-left scale-x-0 bg-accent"
-                style={{ width: "100%" }}
-              />
+            <div className="mt-5 max-w-lg transition-opacity duration-300">
+              <p className="text-[clamp(1.75rem,3.5vw,2.75rem)] font-extralight text-white">{milestone.year}</p>
+              <h3 className="mt-2 text-lg font-light text-white md:text-xl">{milestone.title}</h3>
+              <p className="mt-3 text-[14px] leading-relaxed text-white/60">{milestone.description}</p>
+              <p className="mt-3 text-[10px] tracking-[0.2em] text-white/30 uppercase">
+                {milestone.photoCredit}
+              </p>
             </div>
           </div>
 
-          <div className="absolute bottom-6 left-0 right-0 z-30 md:bottom-8">
-            <div className="relative mx-8 md:mx-12">
+          <div className="relative hidden md:grid md:grid-cols-[auto_1fr] md:items-stretch md:gap-8">
+            <div className="relative mx-auto h-full w-[120px]">
+              {/* Shared mask: rails + train fade together at track edges */}
               <div
-                className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-accent/50 via-accent to-accent/50 shadow-[0_0_16px_rgba(77,143,255,0.55)]"
-                aria-hidden
-              />
-              <div
-                ref={trainRef}
-                className="absolute left-0 top-0 z-10 will-change-transform"
-                aria-hidden
+                ref={railTrackRef}
+                className="absolute inset-x-0 top-[4%] bottom-[4%] z-10 flex justify-center"
+                style={{
+                  maskImage:
+                    "linear-gradient(to bottom, transparent 0%, black 12%, black 78%, transparent 100%)",
+                  WebkitMaskImage:
+                    "linear-gradient(to bottom, transparent 0%, black 12%, black 78%, transparent 100%)",
+                }}
               >
-                <div className="-translate-y-[78%]">
+                <HistoryRails className="pointer-events-none absolute inset-0 mx-auto w-12" />
+                <div
+                  ref={trainRef}
+                  className="relative z-10 h-fit w-fit will-change-transform"
+                  aria-hidden
+                >
                   <TrainMarker />
                 </div>
               </div>
-              <div className="flex justify-between pt-4">
-                {HISTORY_MILESTONES.map((m) => (
-                  <span
+            </div>
+
+            <div
+              className="relative h-[280px] self-center overflow-hidden"
+              style={{
+                maskImage:
+                  "linear-gradient(to bottom, transparent, black 18%, black 82%, transparent)",
+                WebkitMaskImage:
+                  "linear-gradient(to bottom, transparent, black 18%, black 82%, transparent)",
+              }}
+            >
+              <div
+                ref={yearsTrackRef}
+                className="flex flex-col will-change-transform"
+                style={{ paddingTop: 120 }}
+              >
+                {HISTORY_MILESTONES.map((m, i) => (
+                  <div
                     key={m.year}
-                    className="text-[11px] font-medium tracking-wide text-accent/90 md:text-[13px]"
+                    className={cn(
+                      "flex h-[88px] items-center justify-start transition-all duration-300",
+                      i === active ? "text-white" : "text-white/25",
+                    )}
                   >
-                    {m.year}
-                  </span>
+                    <span
+                      className={cn(
+                        "text-[clamp(1.6rem,2.6vw,2.35rem)] font-light tabular-nums transition-transform duration-300",
+                        i === active && "scale-110",
+                      )}
+                    >
+                      {m.year}
+                    </span>
+                  </div>
                 ))}
               </div>
             </div>
           </div>
 
-          <div className="absolute inset-x-0 top-0 bottom-32 overflow-hidden md:bottom-36">
-            <div ref={trackRef} className="flex h-full w-max items-center will-change-transform">
-              <div className="min-w-[4vw]" />
-              {HISTORY_MILESTONES.map((milestone, i) => (
-                <MilestoneCard key={milestone.year} milestone={milestone} index={i} />
-              ))}
-            </div>
+          <div className="absolute bottom-6 left-8 right-8 flex gap-3 overflow-x-auto md:hidden">
+            {HISTORY_MILESTONES.map((m, i) => (
+              <span
+                key={m.year}
+                className={cn(
+                  "shrink-0 text-sm tabular-nums",
+                  i === active ? "text-white" : "text-white/30",
+                )}
+              >
+                {m.year}
+              </span>
+            ))}
           </div>
         </div>
       </div>
     </section>
-  );
-}
-
-function MilestoneCard({
-  milestone,
-  index,
-}: {
-  milestone: (typeof HISTORY_MILESTONES)[number];
-  index: number;
-}) {
-  const parallaxOffset = index % 2 === 0 ? 0 : 40;
-
-  return (
-    <div
-      data-milestone
-      className={cn(
-        "relative mx-4 flex min-w-[62vw] shrink-0 flex-col gap-6 md:mx-6 md:min-w-[48vw] md:flex-row",
-        index % 2 === 1 && "md:flex-row-reverse",
-      )}
-      style={{ transform: `translateY(${parallaxOffset}px)` }}
-    >
-      <div className="glass relative aspect-[4/3] w-full overflow-hidden rounded-3xl md:w-[48%]">
-        <img
-          src={milestone.image}
-          alt={milestone.imageAlt}
-          className="absolute inset-0 h-full w-full object-cover"
-          loading="lazy"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-void-deep/90 via-void-deep/25 to-void-deep/10" />
-        <div className="absolute bottom-4 left-4 right-4 glass rounded-lg px-3 py-1.5">
-          <p className="text-[9px] tracking-[0.15em] text-text-dim uppercase">
-            {milestone.photoCredit}
-          </p>
-        </div>
-      </div>
-
-      <div className="flex w-full flex-col justify-center md:w-[48%]">
-        <p className="text-[clamp(2.5rem,5vw,4rem)] font-extralight text-accent">
-          {milestone.year}
-        </p>
-        <h3 className="mt-4 text-[clamp(1.25rem,2.5vw,2rem)] font-light tracking-tight">
-          {milestone.title}
-        </h3>
-        <p className="mt-5 max-w-md leading-relaxed text-text-muted">
-          {milestone.description}
-        </p>
-        <div className="mt-6 h-px w-24 bg-gradient-to-r from-accent/50 to-transparent" />
-      </div>
-    </div>
   );
 }

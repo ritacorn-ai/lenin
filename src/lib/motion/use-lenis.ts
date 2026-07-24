@@ -22,6 +22,9 @@ export function useLenis() {
 
     lenisRef.current = lenis;
     lenis.on("scroll", ScrollTrigger.update);
+    // Keep ScrollTrigger in sync for native/programmatic scroll too
+    const onScroll = () => ScrollTrigger.update();
+    window.addEventListener("scroll", onScroll, { passive: true });
 
     const tick = (time: number) => {
       lenis.raf(time * 1000);
@@ -34,6 +37,7 @@ export function useLenis() {
 
     return () => {
       window.removeEventListener("resize", onRefresh);
+      window.removeEventListener("scroll", onScroll);
       gsap.ticker.remove(tick);
       lenis.destroy();
       lenisRef.current = null;
